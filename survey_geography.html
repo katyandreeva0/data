@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профил на участниците — ЗаВръщане в България 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d1117; --surface:#161b22; --surface2:#1c2330;
+    --accent:#2e74b5; --accent2:#5ba3d9;
+    --gold:#c8a96e; --green:#3fb68a; --rose:#c0626a;
+    --text:#e6edf3; --muted:#7d8590; --border:rgba(255,255,255,0.07);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -20%,rgba(46,116,181,.12) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 90% 80%,rgba(200,169,110,.05) 0%,transparent 60%);pointer-events:none;z-index:0;}
+  .wrapper{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:56px 32px 80px;}
+
+  header{margin-bottom:52px;}
+  .eyebrow{font-size:11px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+  h1{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,42px);font-weight:700;line-height:1.15;color:var(--text);margin-bottom:16px;}
+  h1 em{color:var(--accent2);font-style:italic;}
+  .subtitle{font-size:14px;color:var(--muted);line-height:1.6;max-width:560px;}
+
+  .stats-row{display:flex;gap:16px;margin:36px 0 52px;flex-wrap:wrap;}
+  .stat-pill{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 22px;display:flex;flex-direction:column;gap:2px;min-width:120px;}
+  .stat-pill .num{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--accent2);}
+  .stat-pill .lbl{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+
+  .section-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+  .section-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--text);margin-bottom:6px;}
+  .section-desc{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.5;}
+
+  .tabs{display:flex;gap:6px;margin-bottom:40px;flex-wrap:wrap;}
+  .tab{padding:8px 18px;border-radius:20px;font-size:13px;font-weight:500;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .2s;background:transparent;font-family:'DM Sans',sans-serif;}
+  .tab:hover{border-color:var(--accent);color:var(--text);}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .panel{display:none;} .panel.active{display:block;}
+
+  /* DONUT — r=70, circumference=439.8 */
+  .donut-section{display:flex;align-items:center;gap:40px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 36px;margin-bottom:52px;flex-wrap:wrap;}
+  .donut-wrap{flex-shrink:0;position:relative;width:180px;height:180px;}
+  .donut-wrap svg{transform:rotate(-90deg);}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;}
+  .donut-center .big{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--text);line-height:1;}
+  .donut-center .small{font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:4px;text-transform:uppercase;}
+  .legend{flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px;}
+  .legend-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text);margin-bottom:6px;}
+  .legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);}
+  .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+  /* BAR CHART */
+  .chart-container{margin-bottom:16px;}
+  .bar-row{display:grid;grid-template-columns:230px 1fr 72px;align-items:center;gap:14px;border-bottom:1px solid var(--border);border-radius:4px;padding:10px 8px;transition:background .15s;}
+  .bar-row:hover{background:rgba(255,255,255,.03);}
+  .country-name{font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .count-badge{display:inline-block;font-size:11px;background:var(--surface2);color:var(--muted);border-radius:4px;padding:1px 6px;margin-left:6px;font-variant-numeric:tabular-nums;vertical-align:middle;}
+  .bar-track{height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:left;animation:growBar .8s cubic-bezier(.22,1,.36,1) both;}
+  .bar-fill.green{background:linear-gradient(90deg,#2a9068,var(--green));}
+  .bar-fill.gold{background:linear-gradient(90deg,#a07830,var(--gold));}
+  .bar-fill.rose{background:linear-gradient(90deg,#8a3a40,var(--rose));}
+  .bar-row:nth-child(1) .bar-fill{animation-delay:.05s;}
+  .bar-row:nth-child(2) .bar-fill{animation-delay:.10s;}
+  .bar-row:nth-child(3) .bar-fill{animation-delay:.15s;}
+  .bar-row:nth-child(4) .bar-fill{animation-delay:.20s;}
+  .bar-row:nth-child(5) .bar-fill{animation-delay:.25s;}
+  .bar-row:nth-child(6) .bar-fill{animation-delay:.30s;}
+  .bar-row:nth-child(7) .bar-fill{animation-delay:.35s;}
+  .bar-row:nth-child(8) .bar-fill{animation-delay:.40s;}
+  .bar-row:nth-child(9) .bar-fill{animation-delay:.45s;}
+  .bar-row:nth-child(10) .bar-fill{animation-delay:.50s;}
+  .bar-row:nth-child(11) .bar-fill{animation-delay:.55s;}
+  .bar-row:nth-child(12) .bar-fill{animation-delay:.60s;}
+  @keyframes growBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .pct-label{font-size:13px;font-weight:500;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;}
+
+  /* MINI GRID */
+  .secondary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:8px;margin-bottom:48px;}
+  .mini-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;transition:border-color .15s,transform .15s;}
+  .mini-row:hover{border-color:rgba(46,116,181,.4);transform:translateY(-1px);}
+  .mini-name{font-size:13px;color:var(--text);}
+  .mini-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+  .mini-pct{font-size:12px;font-weight:500;color:var(--accent2);font-variant-numeric:tabular-nums;}
+  .mini-n{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+  /* DEMO CARDS */
+  .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+  @media(max-width:620px){.demo-grid{grid-template-columns:1fr;}}
+  .demo-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 24px 20px;}
+  .demo-card-title{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+  .h-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:11px;}
+  .h-bar-label{font-size:13px;color:var(--text);min-width:90px;flex-shrink:0;}
+  .h-bar-label.wide{min-width:138px;}
+  .h-bar-track{flex:1;height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;}
+  .h-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:left;animation:growBar .8s cubic-bezier(.22,1,.36,1) both;}
+  .h-bar-fill.green{background:linear-gradient(90deg,#2a9068,var(--green));}
+  .h-bar-fill.gold{background:linear-gradient(90deg,#a07830,var(--gold));}
+  .h-bar-fill.rose{background:linear-gradient(90deg,#8a3a40,var(--rose));}
+  .h-bar-pct{font-size:12px;color:var(--muted);min-width:42px;text-align:right;font-variant-numeric:tabular-nums;}
+
+  /* GENDER DONUT — r=52, circ=326.7 */
+  .mini-donut-wrap{position:relative;width:140px;height:140px;margin:0 auto 16px;}
+  .mini-donut-wrap svg{transform:rotate(-90deg);}
+  .mini-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .donut-legend-row{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;}
+  .donut-legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);}
+
+  .insight-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-top:8px;}
+  .insight-box p{font-size:13px;color:var(--muted);line-height:1.7;}
+
+  footer{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:56px;}
+  footer .brand{font-family:'Playfair Display',serif;font-size:15px;color:var(--accent2);}
+  footer .note{font-size:12px;color:var(--muted);max-width:420px;line-height:1.5;text-align:right;}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="eyebrow">ЗаВръщане в България · 2025 Проучване</div>
+    <h1>Профил на <em>2,308 участника</em></h1>
+    <p class="subtitle">Гражданско проучване за нагласите към завръщане в България. Самоизбрана извадка — данните са показателни, не национално представителни.</p>
+  </header>
+
+  <div class="stats-row">
+    <div class="stat-pill"><span class="num">2,308</span><span class="lbl">Участника</span></div>
+    <div class="stat-pill"><span class="num">52</span><span class="lbl">Държави</span></div>
+    <div class="stat-pill"><span class="num">37%</span><span class="lbl">8–15 год. в чужбина</span></div>
+    <div class="stat-pill"><span class="num">54%</span><span class="lbl">Възраст 25–44</span></div>
+    <div class="stat-pill"><span class="num">66%</span><span class="lbl">Жени</span></div>
+    <div class="stat-pill"><span class="num">69%</span><span class="lbl">Бакалавър+</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('geo',this)">🌍 География</button>
+    <button class="tab" onclick="showPanel('time',this)">⏳ Години в чужбина</button>
+    <button class="tab" onclick="showPanel('demo',this)">👤 Демография</button>
+    <button class="tab" onclick="showPanel('origin',this)">↩️ Завръщане от</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       GEO PANEL
+       Total=2308
+       BG  510  22.10%  → arc = 22.10/100*439.8 = 97.2
+       UK  466  20.19%  → 88.8
+       DE  378  16.38%  → 72.0
+       US  242  10.49%  → 46.1
+       NL  212   9.19%  → 40.4
+       ES  124   5.37%  → 23.6
+       Rest= 16.68% → 73.3   offset=-367.1
+  ══════════════════════════════════════════ -->
+  <div id="panel-geo" class="panel active">
+    <div class="donut-section">
+      <div class="donut-wrap">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#1c2330" stroke-width="24"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#1a5276" stroke-width="24" stroke-dasharray="97.2 342.6" stroke-dashoffset="0"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#2e74b5" stroke-width="24" stroke-dasharray="88.8 351.0" stroke-dashoffset="-97.2"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#3d8cc8" stroke-width="24" stroke-dasharray="72.0 367.8" stroke-dashoffset="-186.0"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#5ba3d9" stroke-width="24" stroke-dasharray="46.1 393.7" stroke-dashoffset="-258.0"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#7bbce8" stroke-width="24" stroke-dasharray="40.4 399.4" stroke-dashoffset="-304.1"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#c8a96e" stroke-width="24" stroke-dasharray="23.6 416.2" stroke-dashoffset="-344.5"/>
+          <circle cx="90" cy="90" r="70" fill="none" stroke="#2a3542" stroke-width="24" stroke-dasharray="73.3 366.5" stroke-dashoffset="-368.1"/>
+        </svg>
+        <div class="donut-center"><span class="big">52</span><span class="small">Държави</span></div>
+      </div>
+      <div class="legend">
+        <div class="legend-title">Топ 6 + останали</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1a5276"></span>🇧🇬 България — 22.10%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#2e74b5"></span>🇬🇧 Великобритания — 20.19%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#3d8cc8"></span>🇩🇪 Германия — 16.38%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#5ba3d9"></span>🇺🇸 САЩ — 10.49%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#7bbce8"></span>🇳🇱 Нидерландия — 9.19%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#c8a96e"></span>🇪🇸 Испания — 5.37%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#2a3542"></span>Останали — 16.68%</div>
+      </div>
+    </div>
+
+    <div class="section-label">Топ 10 по брой участници</div>
+    <div class="chart-container">
+      <!-- max = BG 510 -->
+      <div class="bar-row"><span class="country-name">🇧🇬 България <span class="count-badge">510</span></span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="pct-label">22.10%</span></div>
+      <div class="bar-row"><span class="country-name">🇬🇧 Великобритания <span class="count-badge">466</span></span><div class="bar-track"><div class="bar-fill" style="width:91.4%"></div></div><span class="pct-label">20.19%</span></div>
+      <div class="bar-row"><span class="country-name">🇩🇪 Германия <span class="count-badge">378</span></span><div class="bar-track"><div class="bar-fill" style="width:74.1%"></div></div><span class="pct-label">16.38%</span></div>
+      <div class="bar-row"><span class="country-name">🇺🇸 САЩ <span class="count-badge">242</span></span><div class="bar-track"><div class="bar-fill" style="width:47.5%"></div></div><span class="pct-label">10.49%</span></div>
+      <div class="bar-row"><span class="country-name">🇳🇱 Нидерландия <span class="count-badge">212</span></span><div class="bar-track"><div class="bar-fill" style="width:41.6%"></div></div><span class="pct-label">9.19%</span></div>
+      <div class="bar-row"><span class="country-name">🇪🇸 Испания <span class="count-badge">124</span></span><div class="bar-track"><div class="bar-fill" style="width:24.3%"></div></div><span class="pct-label">5.37%</span></div>
+      <div class="bar-row"><span class="country-name">🇦🇹 Австрия <span class="count-badge">67</span></span><div class="bar-track"><div class="bar-fill" style="width:13.1%"></div></div><span class="pct-label">2.90%</span></div>
+      <div class="bar-row"><span class="country-name">🇮🇹 Италия <span class="count-badge">39</span></span><div class="bar-track"><div class="bar-fill" style="width:7.6%"></div></div><span class="pct-label">1.69%</span></div>
+      <div class="bar-row"><span class="country-name">🇫🇷 Франция <span class="count-badge">29</span></span><div class="bar-track"><div class="bar-fill" style="width:5.7%"></div></div><span class="pct-label">1.26%</span></div>
+      <div class="bar-row"><span class="country-name">🇨🇦 Канада <span class="count-badge">28</span></span><div class="bar-track"><div class="bar-fill" style="width:5.5%"></div></div><span class="pct-label">1.21%</span></div>
+    </div>
+
+    <div class="section-label" style="margin-top:32px">Останали 42 държави</div>
+    <div class="secondary-grid">
+      <div class="mini-row"><span class="mini-name">🇧🇪 Белгия</span><div class="mini-right"><span class="mini-pct">1.13%</span><span class="mini-n">n=26</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇩🇰 Дания</span><div class="mini-right"><span class="mini-pct">1.00%</span><span class="mini-n">n=23</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇮🇪 Ирландия</span><div class="mini-right"><span class="mini-pct">0.69%</span><span class="mini-n">n=16</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇿 Чехия</span><div class="mini-right"><span class="mini-pct">0.65%</span><span class="mini-n">n=15</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇹🇷 Турция</span><div class="mini-right"><span class="mini-pct">0.61%</span><span class="mini-n">n=14</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇬🇷 Гърция</span><div class="mini-right"><span class="mini-pct">0.52%</span><span class="mini-n">n=12</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇸🇪 Швеция</span><div class="mini-right"><span class="mini-pct">0.43%</span><span class="mini-n">n=10</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇾 Кипър</span><div class="mini-right"><span class="mini-pct">0.43%</span><span class="mini-n">n=10</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇭 Швейцария</span><div class="mini-right"><span class="mini-pct">0.43%</span><span class="mini-n">n=10</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇵🇱 Полша</span><div class="mini-right"><span class="mini-pct">0.30%</span><span class="mini-n">n=7</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇫🇮 Финландия</span><div class="mini-right"><span class="mini-pct">0.30%</span><span class="mini-n">n=7</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇦🇺 Австралия</span><div class="mini-right"><span class="mini-pct">0.26%</span><span class="mini-n">n=6</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇮🇱 Израел</span><div class="mini-right"><span class="mini-pct">0.26%</span><span class="mini-n">n=6</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇿🇦 Южна Африка</span><div class="mini-right"><span class="mini-pct">0.26%</span><span class="mini-n">n=6</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇳🇴 Норвегия</span><div class="mini-right"><span class="mini-pct">0.22%</span><span class="mini-n">n=5</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇲🇹 Малта</span><div class="mini-right"><span class="mini-pct">0.17%</span><span class="mini-n">n=4</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇱🇺 Люксембург</span><div class="mini-right"><span class="mini-pct">0.17%</span><span class="mini-n">n=4</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇯🇵 Япония</span><div class="mini-right"><span class="mini-pct">0.13%</span><span class="mini-n">n=3</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇹🇳 Тунис</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇰🇼 Кувейт</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇸🇬 Сингапур</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇮🇸 Исландия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇸🇦 Саудитска Арабия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇲🇽 Мексико</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇱 Чили</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇰🇷 Южна Корея</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇮🇩 Индонезия</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇭🇷 Хърватия</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇬🇪 Грузия</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇷🇴 Румъния</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇴🇲 Оман</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇳🇿 Нова Зеландия</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇦🇲 Армения</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇲🇰 С. Македония</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇳 Китай</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇲🇦 Мароко</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇷🇺 Русия</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇷 Коста Рика</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇺🇦 Украйна</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇫 ЦАР</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇰🇪 Кения</span><div class="mini-right"><span class="mini-pct">0.04%</span><span class="mini-n">n=1</span></div></div>
+    </div>
+  </div>
+
+  <!-- ══ TIME ══ -->
+  <div id="panel-time" class="panel">
+    <div class="section-title">Колко години в чужбина?</div>
+    <div class="section-desc">Разпределение на участниците по продължителност на престой извън България. N=2,280.</div>
+    <div class="chart-container">
+      <div class="bar-row"><span class="country-name">8–15 години <span class="count-badge">854</span></span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="pct-label">37.46%</span></div>
+      <div class="bar-row"><span class="country-name">16+ години <span class="count-badge">724</span></span><div class="bar-track"><div class="bar-fill" style="width:84.8%"></div></div><span class="pct-label">31.75%</span></div>
+      <div class="bar-row"><span class="country-name">4–7 години <span class="count-badge">440</span></span><div class="bar-track"><div class="bar-fill" style="width:51.5%"></div></div><span class="pct-label">19.30%</span></div>
+      <div class="bar-row"><span class="country-name">1–3 години <span class="count-badge">217</span></span><div class="bar-track"><div class="bar-fill green" style="width:25.4%"></div></div><span class="pct-label">9.52%</span></div>
+      <div class="bar-row"><span class="country-name">По-малко от 1 г. <span class="count-badge">45</span></span><div class="bar-track"><div class="bar-fill gold" style="width:5.3%"></div></div><span class="pct-label">1.97%</span></div>
+    </div>
+    <div class="insight-box">
+      <p><strong style="color:var(--accent2)">69.2%</strong> от участниците са живели в чужбина <strong style="color:var(--text)">8 или повече години</strong> — дълбоко вкоренена диаспора с реален опит от живот и работа в различни контексти.</p>
+    </div>
+  </div>
+
+  <!-- ══ DEMO ══ -->
+  <div id="panel-demo" class="panel">
+    <div class="section-title">Демографски профил</div>
+    <div class="section-desc">Възраст, пол, образование и заетост на участниците.</div>
+    <div class="demo-grid">
+
+      <div class="demo-card">
+        <div class="demo-card-title">Възрастова група</div>
+        <div class="h-bar-row"><span class="h-bar-label">25–34</span><div class="h-bar-track"><div class="h-bar-fill" style="width:100%"></div></div><span class="h-bar-pct">27.72%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label">35–44</span><div class="h-bar-track"><div class="h-bar-fill" style="width:96.4%"></div></div><span class="h-bar-pct">26.71%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label">45–54</span><div class="h-bar-track"><div class="h-bar-fill" style="width:77.5%"></div></div><span class="h-bar-pct">21.49%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label">18–24</span><div class="h-bar-track"><div class="h-bar-fill green" style="width:47.6%"></div></div><span class="h-bar-pct">13.20%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label">55–64</span><div class="h-bar-track"><div class="h-bar-fill gold" style="width:34.0%"></div></div><span class="h-bar-pct">9.43%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label">65+</span><div class="h-bar-track"><div class="h-bar-fill rose" style="width:5.2%"></div></div><span class="h-bar-pct">1.45%</span></div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card-title">Пол</div>
+        <!-- Female 66.18% → 216.2 | Male 32.72% → 106.9 | NA 1.1% → 3.6 -->
+        <div class="mini-donut-wrap">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="52" fill="none" stroke="#1c2330" stroke-width="20"/>
+            <circle cx="70" cy="70" r="52" fill="none" stroke="#2e74b5" stroke-width="20" stroke-dasharray="216.2 110.5" stroke-dashoffset="0"/>
+            <circle cx="70" cy="70" r="52" fill="none" stroke="#c8a96e" stroke-width="20" stroke-dasharray="106.9 219.8" stroke-dashoffset="-216.2"/>
+            <circle cx="70" cy="70" r="52" fill="none" stroke="#3fb68a" stroke-width="20" stroke-dasharray="3.6 323.1" stroke-dashoffset="-323.1"/>
+          </svg>
+          <div class="mini-donut-center">
+            <span style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--text)">2,280</span>
+            <span style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">отговорили</span>
+          </div>
+        </div>
+        <div class="donut-legend-row">
+          <div class="donut-legend-item"><span style="width:10px;height:10px;border-radius:50%;background:#2e74b5;flex-shrink:0;display:inline-block"></span>Жена 66.2%</div>
+          <div class="donut-legend-item"><span style="width:10px;height:10px;border-radius:50%;background:#c8a96e;flex-shrink:0;display:inline-block"></span>Мъж 32.7%</div>
+          <div class="donut-legend-item"><span style="width:10px;height:10px;border-radius:50%;background:#3fb68a;flex-shrink:0;display:inline-block"></span>Н/А 1.1%</div>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card-title">Образование</div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Бакалавър</span><div class="h-bar-track"><div class="h-bar-fill" style="width:100%"></div></div><span class="h-bar-pct">35.44%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Магистър</span><div class="h-bar-track"><div class="h-bar-fill" style="width:85.0%"></div></div><span class="h-bar-pct">30.13%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Средно</span><div class="h-bar-track"><div class="h-bar-fill gold" style="width:78.2%"></div></div><span class="h-bar-pct">27.72%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">PhD</span><div class="h-bar-track"><div class="h-bar-fill green" style="width:9.9%"></div></div><span class="h-bar-pct">3.51%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Основно</span><div class="h-bar-track"><div class="h-bar-fill rose" style="width:7.8%"></div></div><span class="h-bar-pct">2.76%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Начално</span><div class="h-bar-track"><div class="h-bar-fill rose" style="width:1.2%"></div></div><span class="h-bar-pct">0.44%</span></div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card-title">Професионален статус</div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Пълен раб. ден</span><div class="h-bar-track"><div class="h-bar-fill" style="width:100%"></div></div><span class="h-bar-pct">53.55%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Самоосигуряващ се</span><div class="h-bar-track"><div class="h-bar-fill green" style="width:24.9%"></div></div><span class="h-bar-pct">13.33%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Студент</span><div class="h-bar-track"><div class="h-bar-fill" style="width:17.8%"></div></div><span class="h-bar-pct">9.52%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Непълен раб. ден</span><div class="h-bar-track"><div class="h-bar-fill" style="width:15.9%"></div></div><span class="h-bar-pct">8.51%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Безработен (търси)</span><div class="h-bar-track"><div class="h-bar-fill rose" style="width:10.8%"></div></div><span class="h-bar-pct">5.79%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Родител/домакиня</span><div class="h-bar-track"><div class="h-bar-fill gold" style="width:7.2%"></div></div><span class="h-bar-pct">3.86%</span></div>
+        <div class="h-bar-row"><span class="h-bar-label wide">Пенсиониран</span><div class="h-bar-track"><div class="h-bar-fill gold" style="width:4.1%"></div></div><span class="h-bar-pct">2.19%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ORIGIN ══
+       Total from raw count = 1,103
+       DE  730  66.18%
+       UK  127  11.51%
+       NL   59   5.35%
+       US   53   4.81%
+       ES   19   1.72%
+       FR   17   1.54%
+       AT   15   1.36%
+       IT   11   1.00%
+       CA   10   0.91%
+       BE    9   0.82%
+       max=730
+  ══ -->
+  <div id="panel-origin" class="panel">
+    <div class="section-title">От къде се завръщат?</div>
+    <div class="section-desc">Държава на произход за участниците, посочили опит или намерение за завръщане. N=1,103 отговора.</div>
+    <div class="chart-container">
+      <div class="bar-row"><span class="country-name">🇩🇪 Германия <span class="count-badge">730</span></span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="pct-label">66.18%</span></div>
+      <div class="bar-row"><span class="country-name">🇬🇧 Великобритания <span class="count-badge">127</span></span><div class="bar-track"><div class="bar-fill" style="width:17.4%"></div></div><span class="pct-label">11.51%</span></div>
+      <div class="bar-row"><span class="country-name">🇳🇱 Нидерландия <span class="count-badge">59</span></span><div class="bar-track"><div class="bar-fill" style="width:8.1%"></div></div><span class="pct-label">5.35%</span></div>
+      <div class="bar-row"><span class="country-name">🇺🇸 САЩ <span class="count-badge">53</span></span><div class="bar-track"><div class="bar-fill" style="width:7.3%"></div></div><span class="pct-label">4.81%</span></div>
+      <div class="bar-row"><span class="country-name">🇪🇸 Испания <span class="count-badge">19</span></span><div class="bar-track"><div class="bar-fill" style="width:2.6%"></div></div><span class="pct-label">1.72%</span></div>
+      <div class="bar-row"><span class="country-name">🇫🇷 Франция <span class="count-badge">17</span></span><div class="bar-track"><div class="bar-fill" style="width:2.3%"></div></div><span class="pct-label">1.54%</span></div>
+      <div class="bar-row"><span class="country-name">🇦🇹 Австрия <span class="count-badge">15</span></span><div class="bar-track"><div class="bar-fill" style="width:2.1%"></div></div><span class="pct-label">1.36%</span></div>
+      <div class="bar-row"><span class="country-name">🇮🇹 Италия <span class="count-badge">11</span></span><div class="bar-track"><div class="bar-fill" style="width:1.5%"></div></div><span class="pct-label">1.00%</span></div>
+      <div class="bar-row"><span class="country-name">🇨🇦 Канада <span class="count-badge">10</span></span><div class="bar-track"><div class="bar-fill" style="width:1.4%"></div></div><span class="pct-label">0.91%</span></div>
+      <div class="bar-row"><span class="country-name">🇧🇪 Белгия <span class="count-badge">9</span></span><div class="bar-track"><div class="bar-fill" style="width:1.2%"></div></div><span class="pct-label">0.82%</span></div>
+      <div class="bar-row"><span class="country-name">🇨🇭 Швейцария <span class="count-badge">6</span></span><div class="bar-track"><div class="bar-fill" style="width:0.8%"></div></div><span class="pct-label">0.54%</span></div>
+      <div class="bar-row"><span class="country-name">🇩🇰 Дания <span class="count-badge">6</span></span><div class="bar-track"><div class="bar-fill" style="width:0.8%"></div></div><span class="pct-label">0.54%</span></div>
+    </div>
+
+    <div class="section-label" style="margin-top:32px">Останали държави</div>
+    <div class="secondary-grid">
+      <div class="mini-row"><span class="mini-name">🇮🇪 Ирландия</span><div class="mini-right"><span class="mini-pct">0.54%</span><span class="mini-n">n=6</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇿 Чехия</span><div class="mini-right"><span class="mini-pct">0.36%</span><span class="mini-n">n=4</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇾 Кипър</span><div class="mini-right"><span class="mini-pct">0.36%</span><span class="mini-n">n=4</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇲🇹 Малта</span><div class="mini-right"><span class="mini-pct">0.36%</span><span class="mini-n">n=4</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇵🇱 Полша</span><div class="mini-right"><span class="mini-pct">0.18%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇱🇺 Люксембург</span><div class="mini-right"><span class="mini-pct">0.18%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇭🇺 Унгария</span><div class="mini-right"><span class="mini-pct">0.18%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇷🇺 Русия</span><div class="mini-right"><span class="mini-pct">0.18%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇦🇺 Австралия</span><div class="mini-right"><span class="mini-pct">0.18%</span><span class="mini-n">n=2</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇫🇮 Финландия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇧🇷 Бразилия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇬🇷 Гърция</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇮🇳 Индия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇲🇽 Мексико</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇸🇾 Сирия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇩🇴 Доминиканска р.</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇳🇴 Норвегия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇿🇦 Южна Африка</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇨🇳 Китай</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇭🇷 Хърватия</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇹🇷 Турция</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+      <div class="mini-row"><span class="mini-name">🇷🇴 Румъния</span><div class="mini-right"><span class="mini-pct">0.09%</span><span class="mini-n">n=1</span></div></div>
+    </div>
+
+    <div class="insight-box">
+      <p><strong style="color:var(--accent2)">Забележително:</strong> Германия доминира категорично — <strong style="color:var(--text)">66%</strong> от отговорилите на този въпрос се завръщат от там, далеч над Великобритания (11.5%) и Нидерландия (5.4%). Силен сигнал за фокуса на диаспорни програми.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span class="brand">ЗаВръщане в България · 2025</span>
+    <span class="note">Самоизбрана извадка — не е национално представителна. Данните са преброени от суровия dataset. N=2,308 за география; N=1,103 за завръщане.</span>
+  </footer>
+
+</div>
+<script>
+  function showPanel(id,btn){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('panel-'+id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
